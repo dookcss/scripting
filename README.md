@@ -15,6 +15,7 @@
 | [青龙](qinglong.scripting) | 管理订阅、定时任务与环境变量 | 357 KB |
 | [kuw 酷狗概念版](kuw.scripting) | 搜索歌曲、在线播放、歌词查看、每日签到领会员 | 160 KB |
 | [红果](hongguo.scripting) | 短剧浏览与播放：推荐、热播榜、分类与标签筛选、关键词搜索、选集翻页、连播自动切集、播放历史与续播、内嵌播放与付费集本地解密、缓存管理 | 127 KB |
+| [QQ音乐](qqmusic.scripting) | QQ 音乐第三方客户端：扫码登录、个性化首页推荐、歌单管理、多类目搜索、多档音质播放与歌词 | 270 KB |
 
 ---
 
@@ -59,6 +60,7 @@ scripting/
 ├── qinglong.scripting            青龙面板管理
 ├── kuw.scripting                 酷狗概念版
 ├── hongguo.scripting             红果短剧
+├── qqmusic.scripting             QQ 音乐客户端
 ├── icons/                        脚本图标资源
 │   ├── qinglong.png
 │   └── qqmusic.png
