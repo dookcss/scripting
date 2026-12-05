@@ -10,7 +10,7 @@
 
 | 脚本 | 说明 | 大小 |
 | :--- | :--- | ---: |
-| [Cloudflare](cloudflare.scripting) | 通过 Cloudflare API 管理域名、流量分析、Workers、Pages、KV、R2、D1、路由、Secrets、Tunnel、DNS、WAF 与规则引擎 | 211 KB |
+| [Cloudflare](cloudflare.scripting) | 通过 Cloudflare API 管理域名、流量分析、Workers、Pages、KV、R2、D1、路由、Secrets、Tunnel、DNS、WAF 与规则引擎 | 242 KB |
 | [邮驿 Posthouse](posthouse.scripting) | 多邮箱账号管理。QQ、163/126、企业邮、新浪、阿里云、139 等国内邮箱本机加密直连收发；Gmail、Outlook 等可经 Cloudflare Worker 中转 | 210 KB |
 | [青龙](qinglong.scripting) | 管理订阅、定时任务与环境变量 | 357 KB |
 | [kuw 酷狗概念版](kuw.scripting) | 搜索歌曲、在线播放、歌词查看、每日签到领会员 | 160 KB |
