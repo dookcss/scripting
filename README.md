@@ -1,89 +1,46 @@
-# Scripting 脚本合集
+一组为 iOS 上的 [Scripting](https://scripting.fun) 编写的脚本包。每个包都是一个能在手机上独立运行的小应用——TypeScript 写逻辑，原生 TSX 画界面，导入后点开即用，不需要电脑配合，也不需要额外的运行时。
 
-面向 iOS **Scripting** 应用的一组 `.scripting` 脚本包，覆盖云服务管理、邮箱收发、音乐播放与自动化运维。
+仓库里现在收着六个脚本，分三条线：云服务与运维、影音与网盘、邮件。它们都直接对接各自服务方的官方接口，凭据存在本机钥匙串，脚本本身不经过任何第三方中转（唯一涉及中转的是邮驿收 Gmail，中转服务由使用者自行部署）。
 
-所有包均可直接在 Scripting 中导入运行，无需额外依赖。
+Scripting 支持 iPhone 与 iPad，脚本既可以在应用内运行，也可以挂到桌面小组件、锁屏或 App Intent 上。
 
----
+## 脚本一览
 
-## 脚本列表
+### 云服务与运维
 
-| 脚本 | 说明 | 大小 |
-| :--- | :--- | ---: |
-| [Cloudflare](cloudflare.scripting) | 通过 Cloudflare API 管理域名、流量分析、Workers、Pages、KV、R2、D1、路由、Secrets、Tunnel、DNS、WAF 与规则引擎 | 277 KB |
-| [邮驿 Posthouse](posthouse.scripting) | 多邮箱账号管理。QQ、163/126、企业邮、新浪、阿里云、139 等国内邮箱本机加密直连收发；Gmail、Outlook 等可经 Cloudflare Worker 中转 | 210 KB |
-| [青龙](qinglong.scripting) | 管理订阅、定时任务与环境变量 | 357 KB |
-| [kuw 酷狗概念版](kuw.scripting) | 搜索歌曲、在线播放、歌词查看、每日签到领会员 | 160 KB |
-| [红果](hongguo.scripting) | 短剧浏览与播放：推荐、热播榜、分类与标签筛选、关键词搜索、选集翻页、连播自动切集、播放历史与续播、内嵌播放与付费集本地解密、缓存管理 | 127 KB |
-| [QQ音乐](qqmusic.scripting) | QQ 音乐第三方客户端：扫码登录、个性化首页推荐、歌单管理、多类目搜索、多档音质播放与歌词 | 270 KB |
+| 脚本 | 版本 | 作用 | 首次使用需要 |
+| :--- | ---: | :--- | :--- |
+| [Cloudflare](cloudflare.scripting) | 2.8.7 | 域名管理面板：Zone 总览、流量与安全事件、DNS、WAF 与规则引擎、Workers、Pages、KV、R2、D1、路由、Secrets、Tunnel | Cloudflare API Token |
+| [青龙](qinglong.scripting) | 2.4.1 | 青龙面板客户端：定时任务、环境变量、订阅、脚本、运行日志与系统状态 | 面板地址 + Client ID / Secret |
 
----
+### 影音与网盘
 
-## 安装
+| 脚本 | 版本 | 作用 | 首次使用需要 |
+| :--- | ---: | :--- | :--- |
+| [QQ音乐](qqmusic.scripting) | 0.33.13 | 第三方客户端：登录、首页个性化推荐、歌单管理、综合/歌手/专辑/歌单四类搜索、多档音质播放与歌词 | QQ 音乐账号登录 |
+| [酷狗概念版](kuw.scripting) | 1.1.7 | 搜索歌曲、在线播放、歌词查看、本地与云歌单、每日签到领会员 | 手机号 + 验证码登录 |
+| [红果](hongguo.scripting) | 0.9.9 | 短剧浏览与播放：推荐、热播榜、分类与标签筛选、关键词搜索、选集翻页、连播自动切集、历史续播、付费集本地解密、缓存管理 | 无需账号 |
 
-1. 下载所需的 `.scripting` 文件（点击上表链接，或直接访问本仓库 Raw 地址）。
-2. 在文件 App 中点击该文件，选择用 **Scripting** 打开。
-3. 首次运行按提示填写对应服务的凭据（如 Cloudflare API Token、邮箱授权码、青龙面板地址等），凭据仅保存在本机钥匙串。
+### 邮件
 
-单个脚本也可用 Raw 直连地址安装：
+| 脚本 | 版本 | 作用 | 首次使用需要 |
+| :--- | ---: | :--- | :--- |
+| [邮驿 Posthouse](posthouse.scripting) | 1.8.1 | 多邮箱账号管理。QQ、163/126、企业邮、新浪、阿里云、139 等国内邮箱本机加密直连收发；Gmail、Outlook 等可经自建 Cloudflare Worker 中转 | 邮箱地址 + IMAP/SMTP 授权码 |
 
-```
-https://raw.githubusercontent.com/dookcss/scripting/main/<文件名>.scripting
-```
+## 源码与二次开发
 
----
+所有脚本包内都是明文 TypeScript 源码，欢迎审阅、按需修改或二次开发。
 
-## 源码
+## 常见问题
 
-**所有 `.scripting` 包内均为明文源码**，未做压缩、加密或混淆，也不含编译产物。`.scripting` 本质上就是一个 zip 归档，解压即得完整的 TypeScript 源文件：
+**导入后白屏或直接退出。** 先确认 Scripting 已更新到较新版本，再确认文件完整下载。仍不行就重新下载一份完整文件，导入一遍。
 
-```sh
-unzip cloudflare.scripting -d cloudflare
-```
+**改完源码重打包，导入后打不开。** 多半是压缩包里多套了一层文件夹——`script.json` 必须在压缩包的根目录，与 `index.tsx` 同级。
 
-解压后可直接用任意文本编辑器查看、检索与修改，包括界面布局、请求逻辑与默认配置。修改完成后重新打包并保持扩展名为 `.scripting`，即可导入 Scripting 运行：
+**凭据会不会被上传？** 不会。凭据只写本机钥匙串，脚本运行时才取出，用于和你填写的服务方通信。
 
-```sh
-cd cloudflare && zip -r -9 ../cloudflare.scripting . -x '.*' && cd ..
-```
+## 关于
 
-代码公开透明，欢迎自行审阅、按需调整或二次开发。
+脚本按现状提供，功能依赖各服务方的官方接口，接口变动时可能短暂失效。使用第三方服务的脚本请遵守对应平台的使用条款，账号风险自行承担。
 
----
-
-## 目录结构
-
-```
-scripting/
-├── cloudflare.scripting          Cloudflare 管理面板
-├── posthouse.scripting           邮驿 · 多邮箱客户端
-├── qinglong.scripting            青龙面板管理
-├── kuw.scripting                 酷狗概念版
-├── hongguo.scripting             红果短剧
-├── qqmusic.scripting             QQ 音乐客户端
-├── icons/                        脚本图标资源
-│   ├── qinglong.png
-│   └── qqmusic.png
-└── sap/                          独立部署包
-    └── sapserver-deploy.zip
-```
-
-### 图标
-
-`icons/` 下的图片用于脚本列表图标，引用地址：
-
-```
-https://raw.githubusercontent.com/dookcss/scripting/main/icons/<图片名>
-```
-
-### sap/
-
-`sap/sapserver-deploy.zip` 不属于 Scripting 脚本，是配套 `ipa-downloader` 的独立 Apple SAP 签名微服务部署包：基于 Unicorn 引擎模拟 CoreFP 例程，为登录请求生成 `X-Apple-ActionSignature` 签名。内含 FreeBSD amd64 预编译二进制、启动/停止/保活脚本与完整 Go 源码。部署方式见压缩包内的 `README.md`。
-
----
-
-## 说明
-
-- 本仓库仅存放脚本分发包与配套部署资源，各脚本功能依赖对应服务商的官方接口。
-- 使用第三方服务的脚本时，请遵守该服务的使用条款；账号凭据由使用者自行保管。
-- 脚本按现状提供，不对因使用造成的账号或数据损失负责。
+发现问题或有改进想法，欢迎提 Issue。
