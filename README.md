@@ -3,7 +3,7 @@
 | 脚本 | 版本 | 作用 | 首次使用需要 |
 | :--- | ---: | :--- | :--- |
 | [Cloudflare](cloudflare.scripting) | 2.9.5 | 域名管理面板：Zone 总览、流量与安全事件、DNS、WAF 与规则引擎、Workers（含实时日志）、Pages、KV、R2、D1、路由、Secrets、Tunnel | Cloudflare API Token |
-| [青龙](qinglong.scripting) | 2.4.1 | 青龙面板客户端：定时任务、环境变量、订阅、脚本、运行日志与系统状态 | 面板地址 + Client ID / Secret |
+| [青龙](qinglong.scripting) | 2.4.2 | 青龙面板客户端：定时任务、环境变量、订阅、脚本、运行日志与系统状态 | 面板地址 + Client ID / Secret |
 
 ### 影音与网盘
 
