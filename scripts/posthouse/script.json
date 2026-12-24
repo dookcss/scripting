@@ -1,0 +1,32 @@
+{
+  "localizedDescriptions" : {
+    "zh" : "支持多邮箱账号管理，QQ、163\/126、企业邮、新浪、阿里云、139 等国内邮箱支持本机加密直连收发（不经过中转），同时支持通过 Cloudflare Worker 中转收发 Gmail、Outlook 等外网邮箱。",
+    "en" : "Email client tool supporting direct encrypted IMAP\/SMTP connections for QQ, 163\/126, Tencent\/NetEase Exmail, Sina, Aliyun, and 139 Mail, as well as optional Cloudflare Worker relay for Gmail and Outlook."
+  },
+  "icon" : "envelope.fill",
+  "name" : "邮驿",
+  "intentInputTypes" : [
+
+  ],
+  "remoteResource" : null,
+  "entry" : "index.tsx",
+  "author" : {
+    "name" : "dookcss",
+    "email" : null,
+    "homepage" : "https:\/\/github.com\/dookcss"
+  },
+  "version" : "1.8.1",
+  "color" : "rgba(128, 138, 148,1)",
+  "iconImage" : "",
+  "contributors" : [
+
+  ],
+  "description" : "Email client tool that supports multi-mailbox management and sending\/receiving emails via a secure Cloudflare Worker proxy server (especially for Gmail).",
+  "remoteDefinitionId" : null,
+  "localizedNames" : {
+    "zh" : "邮驿",
+    "en" : "Posthouse"
+  },
+  "permissions" : null,
+  "runInApp" : true
+}

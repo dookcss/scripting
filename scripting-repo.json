@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "scripts": [
+    {
+      "slug": "cloudflare",
+      "path": "scripts/cloudflare",
+      "tags": ["cloudflare", "devops"]
+    },
+    {
+      "slug": "qinglong",
+      "path": "scripts/qinglong",
+      "tags": ["qinglong", "devops"]
+    },
+    {
+      "slug": "qqmusic",
+      "path": "scripts/qqmusic",
+      "tags": ["music", "media"]
+    },
+    {
+      "slug": "kuw",
+      "path": "scripts/kuw",
+      "tags": ["music", "media"]
+    },
+    {
+      "slug": "hongguo",
+      "path": "scripts/hongguo",
+      "tags": ["video", "drama"]
+    },
+    {
+      "slug": "posthouse",
+      "path": "scripts/posthouse",
+      "tags": ["email", "productivity"]
+    }
+  ]
+}

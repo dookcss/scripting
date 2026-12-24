@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+  body { display: flex; flex-direction: column; }
+  #editor { flex: 1; min-height: 0; overflow: hidden; }
+  #loading {
+    display: flex; align-items: center; justify-content: center;
+    position: absolute; inset: 0; z-index: 10;
+    font: 14px -apple-system, sans-serif;
+    color: #8e8e93;
+    background: var(--bg, #fff);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1c1c1e; }
+  }
+
+  .cm-editor { height: 100%; font-size: 13px; }
+  .cm-editor .cm-scroller { overflow: auto; -webkit-overflow-scrolling: touch; }
+  .cm-editor .cm-content { padding-bottom: 84px; }
+  .cm-editor.cm-focused { outline: none; }
+
+  .cm-editor .cm-content.cm-lineWrapping {
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+  .cm-editor .cm-lineWrapping .cm-line {
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+
+  #fabBar {
+    position: fixed; right: 16px; bottom: 24px; z-index: 100;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .fab {
+    display: flex; align-items: center; gap: 6px;
+    padding: 9px 14px; border-radius: 22px;
+    background: rgba(120, 120, 128, 0.16);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    font: 13px -apple-system, sans-serif;
+    color: var(--fg, #333);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18);
+    user-select: none; -webkit-user-select: none;
+    cursor: pointer;
+  }
+  .fab:active { opacity: 0.6; }
+  .fab.on { color: #248a3d; }
+  .fab.off { color: #8e8e93; }
+
+  .icon {
+    width: 17px; height: 17px;
+    flex: none;
+    display: block;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .icon-sm { width: 15px; height: 15px; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fg: #eee; }
+  }
+
+  .cm-space { position: relative; }
+  .cm-space::before {
+    content: "·";
+    position: absolute;
+    left: 0; top: 0;
+    pointer-events: none;
+    opacity: 0.4;
+  }
+
+  .cm-editor .cm-searchMatch {
+    background: rgba(255, 214, 10, 0.35);
+    border-radius: 2px;
+  }
+  .cm-editor .cm-searchMatch-selected {
+    background: rgba(255, 149, 0, 0.7);
+  }
+
+  .cm-editor .cm-panels { display: none !important; }
+
+  #searchBar {
+    display: none;
+    flex: none;
+    flex-direction: column; gap: 6px;
+    padding: 8px 10px;
+    background: var(--panel, rgba(242, 242, 247, 0.94));
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+    border-bottom: 0.5px solid rgba(120, 120, 128, 0.3);
+    font: 13px -apple-system, sans-serif;
+    color: var(--fg, #333);
+  }
+  #searchBar.open { display: flex; }
+  #searchBar .row { display: flex; align-items: center; gap: 6px; }
+  #searchBar input {
+    flex: 1; min-width: 0;
+    padding: 7px 10px; border-radius: 8px;
+    border: 0.5px solid rgba(120, 120, 128, 0.35);
+    background: var(--field, #fff);
+    color: inherit;
+    font: 13px ui-monospace, monospace;
+    -webkit-appearance: none;
+  }
+  #searchBar input:focus { outline: 1.5px solid rgba(52, 199, 89, 0.6); }
+  #searchBar .btn {
+    flex: none;
+    min-width: 30px; height: 30px;
+    display: flex; align-items: center; justify-content: center;
+    padding: 0 7px; border-radius: 8px;
+    background: rgba(120, 120, 128, 0.16);
+    user-select: none; -webkit-user-select: none;
+    cursor: pointer; white-space: nowrap;
+  }
+  #searchBar .btn:active { opacity: 0.55; }
+  #searchBar .btn.active { background: rgba(52, 199, 89, 0.28); color: #248a3d; }
+  #searchBar .btn.wide { padding: 0 10px; }
+  #searchBar .btn.flag {
+    font: 600 12px -apple-system, sans-serif;
+    letter-spacing: 0.2px;
+  }
+  #searchBar .btn.danger { color: #d70015; }
+  #searchBar .count {
+    flex: none; min-width: 52px; text-align: center;
+    font-size: 12px; color: #8e8e93; font-variant-numeric: tabular-nums;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --panel: rgba(28, 28, 30, 0.94);
+      --field: #2c2c2e;
+    }
+    #searchBar .btn.active { color: #6ee787; }
+    #searchBar .btn.danger { color: #ff6961; }
+    .fab.on { color: #6ee787; }
+  }
+</style>
+</head>
+<body>
+<div id="loading">正在加载编辑器…</div>
+
+<div id="searchBar">
+  <div class="row">
+    <input id="findInput" type="search" placeholder="查找" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <span class="count" id="matchCount">0/0</span>
+    <span class="btn" id="prevBtn" title="上一个">
+      <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 15l-6-6-6 6"/></svg>
+    </span>
+    <span class="btn" id="nextBtn" title="下一个">
+      <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+    </span>
+    <span class="btn" id="closeBtn" title="关闭">
+      <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </span>
+  </div>
+  <div class="row">
+    <input id="replaceInput" type="text" placeholder="替换为" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <span class="btn wide" id="replaceBtn" title="替换当前">
+      <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M4 7h11a4 4 0 010 8h-2M4 7l3-3M4 7l3 3"/></svg>
+    </span>
+    <span class="btn wide" id="replaceAllBtn" title="全部替换">
+      <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M4 6h11a4 4 0 010 8h-2M4 6l3-3M4 6l3 3M4 18h11a4 4 0 003.5-2"/></svg>
+    </span>
+  </div>
+  <div class="row">
+    <span class="btn wide flag" id="caseBtn" title="区分大小写">Aa</span>
+    <span class="btn wide flag" id="regexBtn" title="正则表达式">.*</span>
+    <span class="btn wide flag" id="wordBtn" title="全词匹配">全词</span>
+  </div>
+</div>
+
+<div id="editor"></div>
+
+<div id="fabBar">
+  <div class="fab" id="searchFab" title="查找替换">
+    <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg>
+    <span>查找</span>
+  </div>
+  <div class="fab on" id="wrapBtn" title="自动换行">
+    <svg class="icon" viewBox="0 0 24 24"><path d="M4 6h16M4 12h11a3.5 3.5 0 010 7h-3M4 18h3m0-3l-3 3 3 3"/></svg>
+    <span>换行</span>
+  </div>
+</div>
+
+<script src="./cm/bundle.js"></script>
+<script>
+const {
+  EditorView,
+  basicSetup,
+  EditorState,
+  Compartment,
+  ViewPlugin,
+  Decoration,
+  StreamLanguage,
+  shell,
+  properties,
+  javascript,
+  python,
+  json,
+  html,
+  css,
+  markdown,
+  yaml,
+  oneDark,
+  search,
+  SearchQuery,
+  setSearchQuery,
+  getSearchQuery,
+  findNext,
+  findPrevious,
+  replaceNext,
+  replaceAll,
+  SearchCursor,
+  RegExpCursor,
+  openSearchPanel,
+  closeSearchPanel,
+} = window.__CM
+
+// 空格占位点：每个可见空格显示为 ·（参考 VS Code renderWhitespace）
+const spaceDotPlugin = (() => {
+  const spaceDeco = Decoration.mark({ class: "cm-space" })
+  const plugin = ViewPlugin.fromClass(class SpaceViewPlugin {
+    constructor(view) { this.decorations = this.build(view) }
+    update(update) {
+      if (update.docChanged || update.viewportChanged) {
+        this.decorations = this.build(update.view)
+      }
+    }
+    build(view) {
+      try {
+        const ranges = []
+        const doc = view.state.doc
+        for (const { from, to } of view.visibleRanges) {
+          const text = doc.sliceString(from, to)
+          for (let i = 0; i < text.length; i++) {
+            if (text[i] === " ") ranges.push(spaceDeco.range(from + i, from + i + 1))
+          }
+        }
+        return Decoration.set(ranges, true)
+      } catch {
+        return Decoration.set([])
+      }
+    }
+  }, {
+    decorations: instance => instance.decorations,
+  })
+  return plugin
+})()
+
+function langExtension(lang) {
+  switch (lang) {
+    case "js": case "mjs": case "cjs": return javascript ? javascript() : []
+    case "jsx": return javascript ? javascript({ jsx: true }) : []
+    case "ts": case "mts": case "cts": return javascript ? javascript({ typescript: true }) : []
+    case "tsx": return javascript ? javascript({ jsx: true, typescript: true }) : []
+    case "py": return python ? python() : []
+    case "json": case "json5": return json ? json() : []
+    case "html": case "htm": return html ? html() : []
+    case "css": return css ? css() : []
+    case "md": case "markdown": return markdown ? markdown() : []
+    case "yaml": case "yml": return yaml ? yaml() : []
+    case "sh": case "bash": case "zsh": case "shell":
+      return (StreamLanguage && shell) ? StreamLanguage.define(shell) : []
+    case "conf": case "env": case "ini": case "properties":
+      return (StreamLanguage && properties) ? StreamLanguage.define(properties) : []
+    default: return []
+  }
+}
+
+function postMessage(type, payload) {
+  try {
+    window.webkit.messageHandlers.editor.postMessage({ type, ...payload })
+  } catch (_) {}
+}
+
+let view = null
+let debounceTimer = null
+let wrapCompartment = null
+let wrapEnabled = true
+
+function renderWrapBtn() {
+  const btn = document.getElementById("wrapBtn")
+  if (btn) btn.className = wrapEnabled ? "fab on" : "fab off"
+}
+
+function setWrapEnabled(enabled) {
+  wrapEnabled = !!enabled
+  if (view && wrapCompartment) {
+    view.dispatch({
+      effects: wrapCompartment.reconfigure(enabled ? EditorView.lineWrapping : []),
+    })
+  }
+  renderWrapBtn()
+}
+
+// ===== 搜索 / 替换 =====
+// 用 CodeMirror search 模块的命令驱动，自建 UI（内置面板在手机端太小）
+const searchUI = {
+  open: false,
+  caseSensitive: false,
+  regexp: false,
+  wholeWord: false,
+
+  el(id) { return document.getElementById(id) },
+
+  /** 当前输入构造 SearchQuery 并同步到编辑器 */
+  syncQuery() {
+    if (!view) return null
+    const input = this.el("findInput")
+    const replaceEl = this.el("replaceInput")
+    const query = new SearchQuery({
+      search: input ? input.value : "",
+      replace: replaceEl ? replaceEl.value : "",
+      caseSensitive: this.caseSensitive,
+      regexp: this.regexp,
+      wholeWord: this.wholeWord,
+    })
+    view.dispatch({ effects: setSearchQuery.of(query) })
+    this.renderCount(query)
+    return query
+  },
+
+  /** 统计匹配数与当前位置（大文件上限 5000 防卡顿），与 wholeWord 开关保持一致 */
+  renderCount(query) {
+    const countEl = this.el("matchCount")
+    if (!countEl || !view) return
+    const q = query || getSearchQuery(view.state)
+    if (!q || !q.search) { countEl.textContent = "0/0"; return }
+    try {
+      const doc = view.state.doc
+      const cursorPos = view.state.selection.main.from
+      const isWordChar = (ch) => !!ch && /[\p{L}\p{N}_]/u.test(ch)
+      const matchesWholeWord = (from, to) => {
+        if (!q.wholeWord) return true
+        const prev = from > 0 ? doc.sliceString(from - 1, from) : ""
+        const next = to < doc.length ? doc.sliceString(to, to + 1) : ""
+        return !isWordChar(prev) && !isWordChar(next)
+      }
+      let total = 0
+      let current = 0
+      const cursor = q.regexp
+        ? new RegExpCursor(doc, q.search, { ignoreCase: !q.caseSensitive })
+        : new SearchCursor(
+            doc,
+            q.search,
+            0,
+            doc.length,
+            q.caseSensitive ? undefined : s => s.toLowerCase(),
+          )
+      while (!cursor.next().done) {
+        if (!matchesWholeWord(cursor.value.from, cursor.value.to)) continue
+        total++
+        if (total <= 5000 && cursor.value.from <= cursorPos) current = total
+        if (total > 5000) break
+      }
+      countEl.textContent = total > 5000 ? `${current}/5000+` : `${current}/${total}`
+    } catch {
+      countEl.textContent = "—"
+    }
+  },
+
+  toggleFlag(name, btnId) {
+    this[name] = !this[name]
+    const btn = this.el(btnId)
+    if (btn) btn.className = this[name] ? "btn wide active" : "btn wide"
+    this.syncQuery()
+  },
+
+  show() {
+    const bar = this.el("searchBar")
+    if (!bar) return
+    this.open = true
+    bar.classList.add("open")
+    if (view) {
+      try { openSearchPanel(view) } catch {}
+    }
+    const input = this.el("findInput")
+    if (input) {
+      if (view) {
+        const sel = view.state.selection.main
+        if (!sel.empty && sel.to - sel.from < 100) {
+          input.value = view.state.doc.sliceString(sel.from, sel.to)
+        }
+      }
+      setTimeout(() => { input.focus(); input.select() }, 0)
+    }
+    this.syncQuery()
+    postMessage("searchToggled", { open: true })
+  },
+
+  hide() {
+    const bar = this.el("searchBar")
+    if (!bar) return
+    this.open = false
+    bar.classList.remove("open")
+    if (view) {
+      view.dispatch({ effects: setSearchQuery.of(new SearchQuery({ search: "" })) })
+      try { closeSearchPanel(view) } catch {}
+      const scroller = view.scrollDOM
+      if (scroller) scroller.scrollLeft = 0
+      view.focus()
+    }
+    postMessage("searchToggled", { open: false })
+  },
+
+  toggle() { this.open ? this.hide() : this.show() },
+
+  next() { if (view) { this.syncQuery(); findNext(view); this.afterJump() } },
+  prev() { if (view) { this.syncQuery(); findPrevious(view); this.afterJump() } },
+
+  afterJump() {
+    this.renderCount()
+    this.scrollSelectionIntoView()
+    requestAnimationFrame(() => this.scrollSelectionIntoView())
+  },
+
+  scrollSelectionIntoView() {
+    if (!view) return
+    try {
+      const scroller = view.scrollDOM
+      const pos = view.state.selection.main.from
+      const block = view.lineBlockAt(pos)
+
+      const maxTop = Math.max(0, scroller.scrollHeight - scroller.clientHeight)
+      const centered = block.top + block.height / 2 - scroller.clientHeight / 2
+      scroller.scrollTop = Math.max(0, Math.min(centered, maxTop))
+
+      if (!wrapEnabled) {
+        const coords = view.coordsAtPos(pos)
+        if (coords) {
+          const rect = scroller.getBoundingClientRect()
+          const pad = 40
+          if (coords.left < rect.left + pad) {
+            scroller.scrollLeft = Math.max(0, scroller.scrollLeft - (rect.left + pad - coords.left))
+          } else if (coords.right > rect.right - pad) {
+            scroller.scrollLeft += coords.right - (rect.right - pad)
+          }
+        }
+      } else {
+        scroller.scrollLeft = 0
+      }
+    } catch {}
+  },
+
+  replaceOne() {
+    if (!view) return
+    this.syncQuery()
+    replaceNext(view)
+    this.afterJump()
+  },
+
+  replaceEvery() {
+    if (!view) return
+    this.syncQuery()
+    replaceAll(view)
+    this.renderCount()
+  },
+}
+
+function bindSearchUI() {
+  const on = (id, handler) => {
+    const el = document.getElementById(id)
+    if (el) el.addEventListener("click", handler)
+  }
+  on("searchFab", () => searchUI.toggle())
+  on("closeBtn", () => searchUI.hide())
+  on("nextBtn", () => searchUI.next())
+  on("prevBtn", () => searchUI.prev())
+  on("replaceBtn", () => searchUI.replaceOne())
+  on("replaceAllBtn", () => searchUI.replaceEvery())
+  on("caseBtn", () => searchUI.toggleFlag("caseSensitive", "caseBtn"))
+  on("regexBtn", () => searchUI.toggleFlag("regexp", "regexBtn"))
+  on("wordBtn", () => searchUI.toggleFlag("wholeWord", "wordBtn"))
+  on("wrapBtn", () => window.CMEditor.toggleWrap())
+
+  const findInput = document.getElementById("findInput")
+  if (findInput) {
+    findInput.addEventListener("input", () => searchUI.syncQuery())
+    findInput.addEventListener("keydown", e => {
+      if (e.key === "Enter") { e.preventDefault(); searchUI.next() }
+      else if (e.key === "Escape") { e.preventDefault(); searchUI.hide() }
+    })
+  }
+  const replaceInput = document.getElementById("replaceInput")
+  if (replaceInput) {
+    replaceInput.addEventListener("keydown", e => {
+      if (e.key === "Enter") { e.preventDefault(); searchUI.replaceOne() }
+      else if (e.key === "Escape") { e.preventDefault(); searchUI.hide() }
+    })
+  }
+}
+
+let themeCompartment = null
+let darkMediaQuery = null
+let darkMediaListener = null
+
+window.CMEditor = {
+  init(options) {
+    const { content, lang, dark, readOnly } = options
+    const parent = document.getElementById("editor")
+    if (!parent) return
+
+    const mql = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null
+    const isDark = dark === true || (dark == null && !!(mql && mql.matches))
+
+    const langExt = langExtension(lang || "txt")
+    wrapCompartment = new Compartment()
+    themeCompartment = new Compartment()
+    wrapEnabled = options.wrap !== false
+    const updateListener = EditorView.updateListener.of((update) => {
+      if (update.docChanged) {
+        if (debounceTimer != null) clearTimeout(debounceTimer)
+        debounceTimer = setTimeout(() => {
+          debounceTimer = null
+          if (!view) return
+          postMessage("contentChanged", { content: view.state.doc.toString() })
+        }, 80)
+      }
+      if (searchUI.open && (update.docChanged || update.selectionSet)) {
+        searchUI.renderCount()
+      }
+    })
+
+    const extensions = [
+      basicSetup,
+      search({
+        scrollToMatch: range => EditorView.scrollIntoView(range, { x: "nearest", y: "center" }),
+      }),
+      updateListener,
+      spaceDotPlugin,
+      wrapCompartment.of(options.wrap !== false ? EditorView.lineWrapping : []),
+      themeCompartment.of(isDark ? oneDark : []),
+      ...(Array.isArray(langExt) ? langExt : [langExt]),
+    ]
+    if (readOnly) extensions.push(EditorState.readOnly.of(true))
+
+    const state = EditorState.create({ doc: content || "", extensions })
+    view = new EditorView({ state, parent })
+
+    if (dark == null && mql) {
+      darkMediaQuery = mql
+      darkMediaListener = (e) => {
+        if (!view || !themeCompartment) return
+        view.dispatch({
+          effects: themeCompartment.reconfigure(e.matches ? oneDark : []),
+        })
+      }
+      if (mql.addEventListener) mql.addEventListener("change", darkMediaListener)
+      else if (mql.addListener) mql.addListener(darkMediaListener)
+    }
+
+    const loadingEl = document.getElementById("loading")
+    if (loadingEl) loadingEl.style.display = "none"
+
+    renderWrapBtn()
+    bindSearchUI()
+    postMessage("ready", {})
+  },
+
+  getContent() {
+    return view ? view.state.doc.toString() : ""
+  },
+
+  setContent(text) {
+    if (!view) return
+    view.dispatch({
+      changes: { from: 0, to: view.state.doc.length, insert: text },
+    })
+  },
+
+  setLineWrapping(enabled) {
+    setWrapEnabled(enabled)
+  },
+
+  toggleWrap() {
+    setWrapEnabled(!wrapEnabled)
+    postMessage("wrapChanged", { wrap: wrapEnabled })
+  },
+
+  openSearch() {
+    searchUI.show()
+  },
+
+  closeSearch() {
+    searchUI.hide()
+  },
+
+  toggleSearch() {
+    searchUI.toggle()
+  },
+
+  focus() {
+    if (view) view.focus()
+  },
+
+  dispose() {
+    if (debounceTimer != null) { clearTimeout(debounceTimer); debounceTimer = null }
+    if (darkMediaQuery && darkMediaListener) {
+      if (darkMediaQuery.removeEventListener) darkMediaQuery.removeEventListener("change", darkMediaListener)
+      else if (darkMediaQuery.removeListener) darkMediaQuery.removeListener(darkMediaListener)
+      darkMediaQuery = null
+      darkMediaListener = null
+    }
+    if (view) { view.destroy(); view = null }
+  },
+}
+
+postMessage("moduleLoaded", {})
+</script>
+</body>
+</html>

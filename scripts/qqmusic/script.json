@@ -1,0 +1,28 @@
+{
+  "iconImage": "https://raw.githubusercontent.com/dookcss/scripting/main/icons/qqmusic.png",
+  "localizedNames": {
+    "zh": "QQ音乐",
+    "en": "QQ Music"
+  },
+  "description": "A third-party QQ Music client: QR login, personalized home feed, playlists, multi-category search, multi-quality playback and lyrics.",
+  "version": "1.0.0",
+  "remoteDefinitionId": null,
+  "contributors": [],
+  "runInApp": false,
+  "permissions": null,
+  "color": "rgba(49, 194, 124,1)",
+  "localizedDescriptions": {
+    "en": "A third-party QQ Music client: QR login, personalized home feed, playlists, multi-category search, multi-quality playback and lyrics.",
+    "zh": "QQ音乐第三方客户端：登录、首页个性化推荐、歌单管理、四类搜索、多档音质播放与歌词。"
+  },
+  "intentInputTypes": [],
+  "remoteResource": null,
+  "name": "QQ音乐",
+  "icon": "music.note",
+  "author": {
+    "name": "dookcss",
+    "homepage": "https://github.com/dookcss",
+    "email": null
+  },
+  "entry": "index.tsx"
+}

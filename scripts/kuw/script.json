@@ -1,0 +1,45 @@
+{
+  "version" : "1.1.7",
+  "entry" : "index.tsx",
+  "contributors" : [
+
+  ],
+  "icon" : "music.quarternote.3",
+  "color" : "rgba(102, 196, 235, 1)",
+  "remoteResource" : null,
+  "runInApp" : false,
+  "localizedDescriptions" : {
+    "ja" : "Kugou コンセプト — 曲検索、オンライン再生、歌詞表示、毎日チェックイン",
+    "en" : "KuGou Concept — search songs, stream online, view lyrics, daily check-in",
+    "ru" : "",
+    "pt" : "",
+    "zh" : "酷狗概念版 — 搜索歌曲、在线播放、歌词查看、每日签到领会员",
+    "de" : "",
+    "es" : "",
+    "fr" : "",
+    "it" : ""
+  },
+  "intentInputTypes" : [
+
+  ],
+  "iconImage" : "",
+  "author" : {
+    "homepage" : "https:\/\/github.com\/dookcss",
+    "name" : "dookcss",
+    "email" : null
+  },
+  "localizedNames" : {
+    "es" : "",
+    "en" : "KuGou Concept",
+    "de" : "",
+    "ru" : "",
+    "zh" : "酷狗概念版",
+    "ja" : "Kugou コンセプト",
+    "pt" : "",
+    "it" : "",
+    "fr" : ""
+  },
+  "permissions" : null,
+  "name" : "kuw",
+  "description" : "酷狗概念版 — 搜索歌曲、在线播放、歌词查看、每日签到领会员"
+}

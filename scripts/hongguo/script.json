@@ -1,0 +1,41 @@
+{
+  "contributors": [],
+  "runInApp": false,
+  "color": "rgba(238, 92, 98,1)",
+  "name": "红果",
+  "description": "红果短剧浏览与播放：首页推荐、热播榜单、分类浏览与标签筛选、关键词搜索，选集三行横向翻页，支持连播自动切集、播放历史记忆与续播、内嵌播放与付费集本地解密，自带缓存管理。",
+  "remoteResource": null,
+  "localizedDescriptions": {
+    "ja": "紅果ショートドラマの閲覧と再生：おすすめ、ランキング、カテゴリ、検索、3行横スクロール話数選択、自動連続再生、内蔵再生と有料話ローカル復号、キャッシュ管理に対応。",
+    "en": "Browse and play Hongguo short dramas: home, rankings, categories with tag filters, search, 3-row paginated episode selection, auto-play next episode, inline playback with paid-episode local decryption, and cache management.",
+    "zh": "红果短剧浏览与播放：首页推荐、热播榜单、分类浏览与标签筛选、关键词搜索，选集三行横向翻页，支持连播自动切集、播放历史记忆与续播、内嵌播放与付费集本地解密，自带缓存管理。",
+    "de": "Hongguo-Kurzdramen durchsuchen und abspielen: Empfehlungen, Ranglisten, Kategorien, Suche, 3-zeilige seitenweise Episodenauswahl, automatisches Weiterspielen, Wiedergabe mit lokaler Bezahlfolgen-Entschlüsselung und Cache-Verwaltung.",
+    "es": "Explora y reproduce cortos de Hongguo: recomendaciones, rankings, categorías, búsqueda, selección de episodios paginada en 3 filas, reproducción continua automática, reproducción con descifrado local y gestión de caché.",
+    "pt": "Explore e assista curtas da Hongguo: recomendações, rankings, categorias, busca, seleção de episódios paginada em 3 linhas, reprodução contínua automática, reprodução com descriptografia local e gerenciamento de cache.",
+    "fr": "Parcourez et lisez les dramas courts Hongguo : recommandations, classements, catégories, recherche, sélection d'épisodes paginée sur 3 lignes, lecture automatique de l'épisode suivant, lecture avec déchiffrement local et gestion du cache.",
+    "ru": "Просмотр и воспроизведение коротких драм Hongguo: рекомендации, рейтинги, категории, поиск, 3-строчный постраничный выбор серий, автовоспроизведение следующей серии, воспроизведение с локальной расшифровкой и управление кешем.",
+    "it": "Esplora e riproduci i corti di Hongguo: consigli, classifiche, categorie, ricerca, selezione episodi impaginata su 3 righe, riproduzione automatica episodio successivo, riproduzione con decrittazione locale e gestione della cache."
+  },
+  "permissions": null,
+  "entry": "index.tsx",
+  "localizedNames": {
+    "ja": "紅果",
+    "en": "Hongguo",
+    "zh": "红果",
+    "de": "Hongguo",
+    "es": "Hongguo",
+    "pt": "Hongguo",
+    "fr": "Hongguo",
+    "ru": "Hongguo",
+    "it": "Hongguo"
+  },
+  "icon": "play.rectangle.fill",
+  "version": "0.9.9",
+  "intentInputTypes": [],
+  "author": {
+    "email": null,
+    "homepage": "https://github.com/dookcss",
+    "name": "dookcss"
+  },
+  "iconImage": null
+}

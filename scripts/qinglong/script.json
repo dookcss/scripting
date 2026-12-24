@@ -1,0 +1,31 @@
+{
+  "color" : "#5A9E8C",
+  "contributors" : [
+
+  ],
+  "icon" : "leaf.fill",
+  "entry" : "index.tsx",
+  "author" : {
+    "homepage" : "https:\/\/github.com\/dookcss",
+    "name" : "dookcss",
+    "email" : null
+  },
+  "permissions" : null,
+  "localizedDescriptions" : {
+    "en" : "QingLong panel OpenAPI client for managing subscriptions, scheduled tasks, environment variables, scripts, logs, and system status.",
+    "zh" : "管理订阅、定时任务与环境变量"
+  },
+  "intentInputTypes" : [
+
+  ],
+  "remoteResource" : null,
+  "localizedNames" : {
+    "en" : "QingLong",
+    "zh" : "青龙"
+  },
+  "iconImage" : "https:\/\/raw.githubusercontent.com\/dookcss\/scripting\/main\/icons\/qinglong.png",
+  "description" : "青龙面板 OpenAPI 客户端：订阅 \/ 任务 \/ 环境变量",
+  "runInApp" : true,
+  "version" : "2.4.2",
+  "name" : "青龙"
+}

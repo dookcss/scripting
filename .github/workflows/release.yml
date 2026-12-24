@@ -1,0 +1,116 @@
+name: Release .scripting packages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/**"
+      - "scripting-repo.json"
+      - ".github/scripts/package.py"
+      - ".github/workflows/release.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-scripting-packages
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Build and verify all .scripting archives
+        run: |
+          set -euo pipefail
+          test -z "$(git status --porcelain --ignored)"
+          test -z "$(git ls-files --stage | awk '$1 == 160000 {print $2}')"
+          python3 .github/scripts/package.py "$RUNNER_TEMP/packages"
+
+      - name: Publish release, verify latest downloads, and retain last 3 releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+          repo="repos/$GITHUB_REPOSITORY"
+          tag="scripts-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          dir="$RUNNER_TEMP/packages"
+          tool=".github/scripts/package.py"
+
+          head_sha() { gh api "$repo/commits/main" --jq .sha; }
+          head=$(head_sha)
+          if [[ "$head" != "$GITHUB_SHA" ]]; then
+            echo "Skipping outdated run ($GITHUB_SHA != $head)"
+            exit 0
+          fi
+
+          marker=$(python3 "$tool" marker)
+          id=$(gh api "$repo/releases" \
+            -f tag_name="$tag" \
+            -f target_commitish="$GITHUB_SHA" \
+            -f name="Scripts · $tag" \
+            -F draft=true \
+            -f body="$marker Source: $GITHUB_SHA" \
+            --jq .id)
+
+          discard_draft() {
+            if [[ "$(gh api "$repo/releases/$id" --jq .draft)" == "true" ]]; then
+              gh api -X DELETE "$repo/releases/$id"
+            fi
+          }
+          trap discard_draft EXIT
+
+          gh release upload "$tag" "$dir"/*.scripting -R "$GITHUB_REPOSITORY"
+
+          (cd "$dir" && sha256sum *.scripting | sort) > "$RUNNER_TEMP/expected"
+          gh api --paginate "$repo/releases/$id/assets?per_page=100" \
+            --jq '.[] | select(.state == "uploaded") | (.digest | ltrimstr("sha256:")) + "  " + .name' \
+            | sort > "$RUNNER_TEMP/uploaded"
+          diff -u "$RUNNER_TEMP/expected" "$RUNNER_TEMP/uploaded"
+
+          head=$(head_sha)
+          if [[ "$head" != "$GITHUB_SHA" ]]; then
+            echo "Skipping superseded draft ($GITHUB_SHA != $head)"
+            exit 0
+          fi
+
+          gh api -X PATCH "$repo/releases/$id" -F draft=false -f make_latest=true --silent
+          trap - EXIT
+
+          for file in "$dir"/*.scripting; do
+            url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/latest/download/${file##*/}"
+            for delay in 0 3 10 20; do
+              sleep "$delay"
+              if curl -fsSL --max-time 90 "$url" -o "$RUNNER_TEMP/check.scripting" && cmp -s "$file" "$RUNNER_TEMP/check.scripting"; then
+                break
+              fi
+              if [[ "$delay" == "20" ]]; then
+                echo "Failed to verify $url"
+                exit 1
+              fi
+            done
+          done
+
+          gh api --paginate --slurp "$repo/releases?per_page=100" | jq 'add' \
+            | python3 "$tool" expired "$id" > "$RUNNER_TEMP/expired"
+          while read -r old_id old_tag; do
+            [[ -z "$old_id" ]] && continue
+            latest=$(gh api "$repo/releases/latest" --jq .id)
+            test "$latest" = "$id"
+            test "$old_id" != "$id"
+            confirmed=$(gh api "$repo/releases/$old_id" --jq .tag_name)
+            test "$confirmed" = "$old_tag"
+            gh api -X DELETE "$repo/releases/$old_id"
+            gh api -X DELETE "$repo/git/refs/tags/$old_tag"
+          done < "$RUNNER_TEMP/expired"

@@ -1,0 +1,39 @@
+{
+  "remoteResource" : null,
+  "contributors" : [
+
+  ],
+  "intentInputTypes" : [
+
+  ],
+  "permissions" : null,
+  "icon" : "cloud.fill",
+  "iconImage" : "",
+  "entry" : "index.tsx",
+  "name" : "Cloudflare",
+  "version" : "2.9.5",
+  "localizedDescriptions" : {
+    "it" : "",
+    "fr" : "",
+    "en" : "Manage Cloudflare zones, security events, global traffic distribution, zone operations, Workers, Pages, KV, R2, D1, routes, secrets, Tunnels, DNS, WAF and Rules via Cloudflare API.",
+    "ru" : "",
+    "de" : "",
+    "es" : "",
+    "zh" : "通过 Cloudflare API 管理域名、安全事件、全球流量分布、运维开关、Workers、Pages、KV、R2、D1、路由、Secrets、Tunnel、DNS、WAF 与规则引擎。",
+    "ja" : "",
+    "pt" : ""
+  },
+  "color" : "rgba(246, 130, 31, 1)",
+  "localizedNames" : {
+    "en" : "Cloudflare",
+    "ja" : "Cloudflare",
+    "zh" : "Cloudflare"
+  },
+  "description" : "Manage Cloudflare zones, security events, global traffic distribution, zone operations, Workers, Pages, KV, R2, D1, routes, secrets, Tunnels, DNS, WAF and Rules via Cloudflare API.",
+  "runInApp" : true,
+  "author" : {
+    "email" : null,
+    "name" : "dookcss",
+    "homepage" : "https:\/\/github.com\/dookcss"
+  }
+}
