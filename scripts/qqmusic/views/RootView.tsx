@@ -245,8 +245,11 @@ export function RootView({ mode = "window", active = true, activation = 0 }: {
   }
 
   const tabModifiers = modifiers()
-  if (supportsTabBottomAccessory && hasSong) {
-    tabModifiers.tabViewBottomAccessory(<MiniPlayer bare />)
+  if (supportsTabBottomAccessory) {
+    tabModifiers.tabBarMinimizeBehavior("onScrollDown")
+    if (hasSong) {
+      tabModifiers.tabViewBottomAccessory(<MiniPlayer bare />)
+    }
   } else if (hasSong) {
     tabModifiers.safeAreaInset({
       bottom: {
@@ -274,7 +277,7 @@ export function RootView({ mode = "window", active = true, activation = 0 }: {
         />
       </Tab>
 
-      <Tab title="搜索" systemImage="magnifyingglass" value="search">
+      <Tab title="搜索" systemImage="magnifyingglass" value="search" role="search">
         <DarkSearchView trailingAction={<WindowCloseButton onClose={onMinimizeOrClose} />} />
       </Tab>
 

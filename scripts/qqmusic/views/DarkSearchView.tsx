@@ -265,7 +265,7 @@ export function DarkSearchView({ trailingAction }: { trailingAction?: VirtualNod
                 .padding({
                   horizontal: SETTINGS_PAGE_H_PADDING,
                   top: 8,
-                  bottom: inHome ? 156 : 36,
+                  bottom: inHome ? 104 : 36,
                 })}
             >
 

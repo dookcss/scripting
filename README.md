@@ -9,7 +9,7 @@
 
 | 脚本 | 版本 | 作用 | 首次使用需要 | 安装 |
 | :--- | ---: | :--- | :--- | :--- |
-| [QQ音乐](scripts/qqmusic) | 1.0.0 | 第三方客户端：登录、首页个性化推荐、歌单管理、综合/歌手/专辑/歌单四类搜索、多档音质播放与歌词 | QQ 音乐账号登录 | [导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Fdookcss%2Fscripting%2Freleases%2Flatest%2Fdownload%2Fqqmusic.scripting%22%5D) · [下载](https://github.com/dookcss/scripting/releases/latest/download/qqmusic.scripting) |
+| [QQ音乐](scripts/qqmusic) | 1.0.1 | 第三方客户端：登录、首页个性化推荐、歌单管理、综合/歌手/专辑/歌单四类搜索、多档音质播放与歌词 | QQ 音乐账号登录 | [导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Fdookcss%2Fscripting%2Freleases%2Flatest%2Fdownload%2Fqqmusic.scripting%22%5D) · [下载](https://github.com/dookcss/scripting/releases/latest/download/qqmusic.scripting) |
 | [酷狗概念版](scripts/kuw) | 1.1.7 | 搜索歌曲、在线播放、歌词查看、本地与云歌单、每日签到领会员 | 手机号 + 验证码登录 | [导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Fdookcss%2Fscripting%2Freleases%2Flatest%2Fdownload%2Fkuw.scripting%22%5D) · [下载](https://github.com/dookcss/scripting/releases/latest/download/kuw.scripting) |
 | [红果](scripts/hongguo) | 0.9.9 | 短剧浏览与播放：推荐、热播榜、分类与标签筛选、关键词搜索、选集翻页、连播自动切集、历史续播、付费集本地解密、缓存管理 | 无需账号 | [导入](https://scripting.fun/import_scripts?urls=%5B%22https%3A%2F%2Fgithub.com%2Fdookcss%2Fscripting%2Freleases%2Flatest%2Fdownload%2Fhongguo.scripting%22%5D) · [下载](https://github.com/dookcss/scripting/releases/latest/download/hongguo.scripting) |
 

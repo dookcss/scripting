@@ -5,7 +5,7 @@
     "en": "QQ Music"
   },
   "description": "A third-party QQ Music client: QR login, personalized home feed, playlists, multi-category search, multi-quality playback and lyrics.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "remoteDefinitionId": null,
   "contributors": [],
   "runInApp": false,

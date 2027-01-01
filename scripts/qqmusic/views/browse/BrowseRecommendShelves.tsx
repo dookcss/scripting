@@ -1,6 +1,5 @@
 import {
   Button,
-  Circle,
   HStack,
   Image,
   LazyHStack,
@@ -246,38 +245,12 @@ function BrowseShelfSongRow({
           .contentShape({ type: "rect", cornerRadius: 8, style: "continuous" })
           .onTapGesture(handlePlay)}
       >
-        <ZStack
-          alignment="center"
-          modifiers={modifiers().frame({ width: SHELF_COVER_SIZE, height: SHELF_COVER_SIZE })}
-        >
-          <CoverBox
-            image={cover}
-            size={SHELF_COVER_SIZE}
-            cornerRadius={10}
-            fallbackBackground="tertiarySystemBackground"
-          />
-          {playingState !== null ? (
-            <HStack
-              modifiers={modifiers()
-                .frame({ width: SHELF_COVER_SIZE, height: SHELF_COVER_SIZE })
-                .background("rgba(0, 0, 0, 0.36)")
-                .clipShape({ type: "rect", cornerRadius: 10 })}
-            >
-              <HStack
-                modifiers={modifiers()
-                  .frame({ width: 24, height: 24 })
-                  .background(<Circle modifiers={modifiers().foregroundStyle(ACCENT)} />)
-                  .clipShape("circle")}
-              >
-                <Image
-                  systemName={playingState ? "speaker.wave.2.fill" : "speaker.slash.fill"}
-                  font="caption2"
-                  foregroundStyle="white"
-                />
-              </HStack>
-            </HStack>
-          ) : null}
-        </ZStack>
+        <CoverBox
+          image={cover}
+          size={SHELF_COVER_SIZE}
+          cornerRadius={10}
+          fallbackBackground="tertiarySystemBackground"
+        />
 
         <VStack
           alignment="leading"

@@ -8,7 +8,6 @@ import {
   VStack,
   ZStack,
   modifiers,
-  useCallback,
   useObservable,
   useRef,
 } from "scripting"
@@ -16,7 +15,6 @@ import type { SessionInfo } from "./RootView"
 import { AppIcon } from "./AppIcon"
 import { BrowseView } from "./BrowseView"
 import { DarkSearchView } from "./DarkSearchView"
-import { HomeFloatingNavLayer } from "./HomeFloatingNav"
 import { LibraryView } from "./LibraryView"
 import { MiniPlayer } from "./MiniPlayer"
 import { SettingsView } from "./SettingsView"
@@ -27,13 +25,13 @@ import {
 } from "./ui"
 
 const HOME_PAGES = [
-  { key: "browse", title: "浏览", icon: "square.grid.2x2.fill" },
-  { key: "library", title: "资料库", icon: "music.note.list" },
-  { key: "search", title: "搜索", icon: "magnifyingglass" },
-  { key: "settings", title: "设置", icon: "gearshape.fill" },
+  "browse",
+  "library",
+  "search",
+  "settings",
 ] as const
 
-type HomePage = typeof HOME_PAGES[number]["key"]
+type HomePage = typeof HOME_PAGES[number]
 
 export function HomeTabsView({ session, onLogout, active, hasSong }: {
   session: SessionInfo
@@ -42,26 +40,16 @@ export function HomeTabsView({ session, onLogout, active, hasSong }: {
   hasSong: boolean
 }) {
   const selection = useObservable<string>("browse")
-  const currentPage: HomePage = HOME_PAGES.find(item => item.key === selection.value)?.key ?? "browse"
+  const currentPage: HomePage = HOME_PAGES.find(item => item === selection.value) ?? "browse"
   const visitedRef = useRef<Set<HomePage>>(new Set(["browse"]))
   visitedRef.current.add(currentPage)
-
-  const select = useCallback((value: string) => {
-    const page = HOME_PAGES.find(item => item.key === value)?.key
-    if (!page) return
-    if (selection.value !== page) {
-      void Haptics.transient(0.35, 0.35).catch(() => {})
-    }
-    visitedRef.current.add(page)
-    selection.setValue(page)
-  }, [])
 
   const isMounted = (page: HomePage) => visitedRef.current.has(page)
 
   return (
     <HomeModeProvider inHome={true}>
       <ZStack
-        alignment="bottomTrailing"
+        alignment="bottom"
         modifiers={modifiers().frame({ maxWidth: "infinity", maxHeight: "infinity" })}
       >
         <TabView
@@ -94,27 +82,17 @@ export function HomeTabsView({ session, onLogout, active, hasSong }: {
           </VStack>
         </TabView>
 
-        <VStack alignment="trailing" spacing={0}>
-          <HomeFloatingNavLayer
-            key="home-floating-nav"
-            pages={HOME_PAGES}
-            current={currentPage}
-            active={active}
-            hasMiniPlayer={hasSong}
-            onSelect={select}
-          />
-          {hasSong ? (
-            <ViewActivity visible={active}>
-              <VStack
-                modifiers={modifiers()
-                  .frame({ maxWidth: "infinity" })
-                  .padding({ horizontal: 12, bottom: 4 })}
-              >
-                <MiniPlayer variant="glass" />
-              </VStack>
-            </ViewActivity>
-          ) : null}
-        </VStack>
+        {hasSong ? (
+          <ViewActivity visible={active}>
+            <VStack
+              modifiers={modifiers()
+                .frame({ maxWidth: "infinity" })
+                .padding({ horizontal: 12, bottom: 4 })}
+            >
+              <MiniPlayer variant="glass" />
+            </VStack>
+          </ViewActivity>
+        ) : null}
       </ZStack>
     </HomeModeProvider>
   )

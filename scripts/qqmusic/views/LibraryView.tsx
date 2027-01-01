@@ -264,7 +264,7 @@ export function LibraryView({ uin, trailingAction }: {
               spacing={inHome ? 20 : 22}
               modifiers={modifiers()
                 .frame({ maxWidth: "infinity", alignment: "center" })
-                .padding({ horizontal: 16, top: 8, bottom: inHome ? 156 : 36 })}
+                .padding({ horizontal: 16, top: 8, bottom: inHome ? 104 : 36 })}
             >
               <LibraryStatsHeader
                 totalSongs={partition.totalSongs}

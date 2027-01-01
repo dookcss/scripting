@@ -13,7 +13,7 @@ import {
   useRef,
   useState,
 } from "scripting"
-import type { Color, Material, VirtualNode } from "scripting"
+import type { Color, VirtualNode } from "scripting"
 import type { SongItem } from "../core/api"
 import { setImageLoadsPaused } from "../core/image"
 import { supportsLiquidGlass } from "../core/platform"
@@ -83,27 +83,6 @@ export function applyGlassCardModifiers(
     )
 }
 
-export function applyGlassCapsuleModifiers(
-  base: ModifiersChain,
-  options?: {
-    interactive?: boolean
-    fallbackBackground?: Color | Material
-  },
-): ModifiersChain {
-  const interactive = options?.interactive ?? false
-  const fallbackBackground = options?.fallbackBackground ?? "thinMaterial"
-
-  if (supportsLiquidGlass) {
-    const glass = interactive ? UIGlass.regular().interactive() : UIGlass.regular()
-    return base.glassEffect({
-      glass,
-      shape: "capsule",
-    })
-  }
-
-  return base.background({ style: fallbackBackground, shape: "capsule" })
-}
-
 export function applyProminentButtonModifiers(base: ModifiersChain): ModifiersChain {
   return base.buttonStyle("borderedProminent")
 }
@@ -127,7 +106,7 @@ export function PageScroll({ children }: { children: any }) {
         spacing={inHome ? 22 : 26}
         modifiers={modifiers()
           .frame({ maxWidth: "infinity", alignment: "leading" })
-          .padding({ horizontal: 16, top: 8, bottom: inHome ? 156 : 32 })}
+          .padding({ horizontal: 16, top: 8, bottom: inHome ? 104 : 32 })}
       >
         {children}
       </VStack>

@@ -1,5 +1,14 @@
-import { HStack, ScrollView, Spacer, VStack, modifiers } from "scripting"
+import { HStack, LazyVGrid, ScrollView, Spacer, Text, VStack, ZStack, modifiers } from "scripting"
 import { getSettingsContentWidth } from "../settings/settings-layout"
+import {
+  HOT_PLAYLIST_GAP,
+  HOT_PLAYLIST_LEAD_COVER,
+  HOT_PLAYLIST_LEAD_PADDING,
+  HOT_PLAYLIST_PREVIEW_COUNT,
+  HOT_PLAYLIST_PREVIEW_WIDTH,
+  HOT_PLAYLIST_ROW_GAP,
+  getHotPlaylistGridLayout,
+} from "./hot-playlist-layout"
 
 const DAILY_COVER_SIZE = 86
 
@@ -159,37 +168,100 @@ export function RecommendShelfSkeleton() {
   )
 }
 
-export function HotPlaylistsSkeleton({ tileWidth = 108, count = 4 }: { tileWidth?: number; count?: number }) {
+export function HotPlaylistsSkeleton({ variant = "preview" }: { variant?: "preview" | "full" }) {
   const contentWidth = getSettingsContentWidth()
+  const isPreview = variant === "preview"
+  const grid = getHotPlaylistGridLayout(contentWidth)
 
   return (
-    <VStack
-      alignment="center"
-      spacing={12}
-      modifiers={modifiers().frame({ width: contentWidth, alignment: "center" })}
-    >
-      <BrowseSkeletonHeader titleWidth={88} />
-
-      <ScrollView
-        axes="horizontal"
-        scrollIndicator="hidden"
-        modifiers={modifiers().frame({ width: contentWidth })}
-      >
-        <HStack spacing={12} alignment="top">
-          {Array.from({ length: count }).map((_, idx) => (
-            <VStack
-              key={`sk-hot-${idx}`}
-              alignment="leading"
-              spacing={6}
-              modifiers={modifiers().frame({ width: tileWidth, alignment: "leading" })}
-            >
-              <SkeletonBlock width={tileWidth} height={tileWidth} radius={14} />
-              <SkeletonPill width={idx % 2 === 0 ? tileWidth - 12 : tileWidth - 34} height={12} />
-              <SkeletonPill width={58} height={10} />
-            </VStack>
-          ))}
+    <VStack spacing={12} modifiers={modifiers().frame({ width: contentWidth })}>
+      {!isPreview ? (
+        <HStack spacing={8} modifiers={modifiers().frame({ width: contentWidth, alignment: "leading" })}>
+          <SkeletonBlock width={18} height={18} radius={5} />
+          <ZStack alignment="leading">
+            <Text font="title3" bold modifiers={modifiers().opacity(0)}>热门歌单</Text>
+            <SkeletonPill width={88} height={18} />
+          </ZStack>
+          <SkeletonPill width={28} height={22} />
+          <Spacer />
         </HStack>
-      </ScrollView>
+      ) : null}
+      {!isPreview ? <LeadHotPlaylistSkeleton /> : null}
+      {isPreview ? (
+        <ScrollView axes="horizontal" scrollIndicator="hidden" modifiers={modifiers().frame({ width: contentWidth })}>
+          <HStack spacing={HOT_PLAYLIST_GAP} alignment="top">
+            {Array.from({ length: HOT_PLAYLIST_PREVIEW_COUNT }, (_, index) => (
+              <HotPlaylistSkeletonTile key={`sk-hot-${index}`} tileWidth={HOT_PLAYLIST_PREVIEW_WIDTH} isPreview />
+            ))}
+          </HStack>
+        </ScrollView>
+      ) : (
+        <LazyVGrid
+          columns={Array.from({ length: grid.columns }, () => ({
+            size: grid.itemWidth,
+            spacing: grid.gap,
+            alignment: "topLeading" as const,
+          }))}
+          spacing={HOT_PLAYLIST_ROW_GAP}
+          alignment="leading"
+          modifiers={modifiers().padding({ horizontal: grid.sideInset }).frame({ width: contentWidth })}
+        >
+          {Array.from({ length: grid.columns * 2 }, (_, index) => (
+            <HotPlaylistSkeletonTile key={`sk-hot-${index}`} tileWidth={grid.itemWidth} />
+          ))}
+        </LazyVGrid>
+      )}
+    </VStack>
+  )
+}
+
+function LeadHotPlaylistSkeleton() {
+  const contentWidth = getSettingsContentWidth()
+  const textWidth = contentWidth - 2 - HOT_PLAYLIST_LEAD_PADDING * 2 - HOT_PLAYLIST_LEAD_COVER - HOT_PLAYLIST_GAP * 2 - 28
+
+  return (
+    <HStack modifiers={modifiers()
+      .padding(1)
+      .background("tertiarySystemFill")
+      .clipShape({ type: "rect", cornerRadius: 20, style: "continuous" })}
+    >
+      <HStack spacing={HOT_PLAYLIST_GAP} modifiers={modifiers()
+        .padding(HOT_PLAYLIST_LEAD_PADDING)
+        .frame({ width: contentWidth - 2, alignment: "leading" })
+        .background("secondarySystemBackground")
+        .clipShape({ type: "rect", cornerRadius: 19, style: "continuous" })}
+      >
+        <SkeletonBlock width={HOT_PLAYLIST_LEAD_COVER} height={HOT_PLAYLIST_LEAD_COVER} radius={14} />
+        <VStack alignment="leading" spacing={8} modifiers={modifiers().frame({ width: textWidth, alignment: "leading" })}>
+          <SkeletonPill width={Math.min(82, textWidth)} height={12} />
+          <SkeletonPill width={textWidth} height={16} />
+          <SkeletonPill width={textWidth * 0.7} height={12} />
+        </VStack>
+        <SkeletonBlock width={28} height={28} radius={14} />
+      </HStack>
+    </HStack>
+  )
+}
+
+function HotPlaylistSkeletonTile({ tileWidth, isPreview = false }: { tileWidth: number; isPreview?: boolean }) {
+  return (
+    <VStack alignment="leading" spacing={6} modifiers={modifiers().frame({ width: tileWidth, alignment: "leading" })}>
+      <SkeletonBlock width={tileWidth} height={tileWidth} radius={14} />
+      <VStack alignment="leading" spacing={3}>
+        <ZStack alignment="leading">
+          <Text font="subheadline" bold lineLimit={isPreview ? 1 : { min: 2, max: 2, reservesSpace: true }}
+            modifiers={modifiers().frame({ width: tileWidth, alignment: "leading" }).opacity(0)}
+          >加载歌单</Text>
+          <VStack alignment="leading" spacing={8}>
+            <SkeletonPill width={tileWidth - 12} height={12} />
+            {!isPreview ? <SkeletonPill width={tileWidth - 34} height={12} /> : null}
+          </VStack>
+        </ZStack>
+        <ZStack alignment="leading">
+          <Text font="caption2" modifiers={modifiers().opacity(0)}>播放量</Text>
+          <SkeletonPill width={58} height={10} />
+        </ZStack>
+      </VStack>
     </VStack>
   )
 }

@@ -13,14 +13,13 @@ import type { CookieJar } from "../core/cookie"
 import { setImageLoadsPaused } from "../core/image"
 import { musicPlayer } from "../core/player-manager"
 import { isBrowseFocusBannerEnabled, subscribeBrowseFocusBanner } from "../core/preferences"
-import { BrowseCollectionLinks, loadHotPlaylists } from "./browse/BrowseCollectionSheet"
+import { BrowseRecommendationsLink, loadHotPlaylists } from "./browse/BrowseCollectionSheet"
 import { BrowseHotPlaylistsSection, BrowseSingersStageSection } from "./browse/BrowseCollectionsSection"
 import { BrowseFocusCarousel } from "./browse/BrowseFocusCarousel"
-import { BrowseHeaderBar, BrowseRequestNotice } from "./browse/BrowsePrimitives"
+import { BrowseHeaderBar, BrowseRequestNotice, BrowseSectionHeader } from "./browse/BrowsePrimitives"
 import {
   DailySpotlightSkeleton,
   HotPlaylistsSkeleton,
-  RecommendShelfSkeleton,
   SingersStageSkeleton,
 } from "./browse/BrowseSkeletons"
 import { BrowseSongChannels, useBrowseSongChannels } from "./browse/BrowseSongChannels"
@@ -29,11 +28,10 @@ import { DailySpotlightCard } from "./browse/DailySpotlightCard"
 import { useBrowseResource } from "./browse/useBrowseResource"
 import { SETTINGS_PAGE_H_PADDING } from "./settings/settings-layout"
 import { useIsHomeMode, useViewVisible } from "./ViewActivity"
-import { usePlaybackMarker } from "./ui"
+import { ACCENT, usePlaybackMarker } from "./ui"
 
 const DAILY_SONG_LIMIT = 20
 const FEATURED_ARTIST_LIMIT = 10
-const RECOMMENDATION_LINKS = ["recommendations"] as const
 const NO_FOCUS_ITEMS: FocusItem[] = []
 
 async function loadDailySongs(jar: CookieJar) {
@@ -99,7 +97,7 @@ export function BrowseView({ trailingAction }: { trailingAction?: VirtualNode } 
               spacing={inHome ? 18 : 20}
               modifiers={modifiers()
                 .frame({ maxWidth: "infinity", alignment: "center" })
-                .padding({ horizontal: SETTINGS_PAGE_H_PADDING, top: 8, bottom: inHome ? 156 : 36 })}
+                .padding({ horizontal: SETTINGS_PAGE_H_PADDING, top: 8, bottom: inHome ? 104 : 36 })}
             >
               <BrowseHeaderBar
                 refreshing={isRefreshing}
@@ -109,8 +107,19 @@ export function BrowseView({ trailingAction }: { trailingAction?: VirtualNode } 
               {hasExpiredSession ? <BrowseRequestNotice failure="expired" /> : null}
               <BrowseFeatured isDark={isDark} daily={daily} focusItems={focusItems} showNotice={!hasExpiredSession} />
               <BrowseSongChannels channels={channels} isDark={isDark} hasExpiredSession={hasExpiredSession} />
-              {hot.value?.length ? <BrowseHotPlaylistsSection items={hot.value} isDark={isDark} variant="preview" /> : hot.pending ? <HotPlaylistsSkeleton /> : null}
-              <BrowseCollectionLinks kinds={RECOMMENDATION_LINKS} hotPlaylists={hot.value} />
+              <VStack spacing={6}>
+                <BrowseSectionHeader
+                  icon="music.note.list"
+                  iconTint={ACCENT}
+                  title="热门歌单"
+                  trailing={<BrowseRecommendationsLink hotPlaylists={hot.value} />}
+                />
+                {hot.value?.length ? (
+                  <BrowseHotPlaylistsSection items={hot.value} isDark={isDark} variant="preview" />
+                ) : hot.pending ? <HotPlaylistsSkeleton /> : hot.failure !== "expired" ? (
+                  <BrowseRequestNotice message={hot.failure ? "热门歌单暂未加载" : "暂时没有热门歌单"} onRetry={hot.reload} />
+                ) : null}
+              </VStack>
               {artists.value?.length ? <BrowseSingersStageSection singers={artists.value} isDark={isDark} /> : artists.pending ? <SingersStageSkeleton /> : null}
               {focusItems.length > 0 ? <BrowseFocusCarousel items={focusItems} isDark={isDark} /> : null}
             </VStack>
@@ -137,7 +146,6 @@ function BrowseFeatured({ isDark, daily, focusItems, showNotice }: {
           songs={songs}
           focusItems={focusItems}
           playingMid={playback?.mid ?? ""}
-          isPlaying={playback?.playing ?? false}
           isDark={isDark}
           onPlayAll={() => { void musicPlayer.playQueue(songs, 0, { skipDisliked: true }) }}
           onShufflePlay={() => {

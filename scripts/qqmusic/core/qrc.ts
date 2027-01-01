@@ -246,7 +246,7 @@ function getEncryptSchedules(): Uint8Array[][] {
 }
 
 function tripleDesBlock(block: Uint8Array, schedules: Uint8Array[][]): Uint8Array {
-  let res = new Uint8Array(block)
+  let res: Uint8Array = new Uint8Array(block)
   for (const schedule of schedules) res = desCrypt(res, schedule)
   return res
 }
@@ -306,7 +306,7 @@ function tryDecompressWithScriptingData(bytes: Uint8Array): string | null {
     try {
       const wrapped = Data.fromUint8Array(candidate)
       if (!wrapped || typeof wrapped.decompressed !== "function") continue
-      const inflated = wrapped.decompressed("zlib")
+      const inflated = wrapped.decompressed(CompressionAlgorithm.zlib)
       const text = inflated?.toDecodedString("utf8")
       if (text && text.length > 0) return text
     } catch (_) {

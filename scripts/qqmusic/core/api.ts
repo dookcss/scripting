@@ -800,16 +800,13 @@ async function tryFetchQrcLyric(
         param,
       },
     }
-    const headers: Record<string, string> = { "Content-Type": "application/json" }
-    const cookieHeader = jar.header()
-    if (cookieHeader) headers.Cookie = cookieHeader
 
     const res = await requestJSON<any>(MUSICU_URL, {
-      method: "POST",
-      body: JSON.stringify(payload),
-      headers,
-      referer: "https://y.qq.com/",
+      jar,
       traceId,
+      referer: "https://y.qq.com/",
+      method: "POST",
+      jsonBody: payload,
     })
     const block = res?.req_0
     const data = block?.code === 0 ? block?.data : null

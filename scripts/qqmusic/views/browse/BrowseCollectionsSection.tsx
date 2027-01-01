@@ -5,6 +5,7 @@ import {
   Image,
   LazyHStack,
   LazyVStack,
+  LazyVGrid,
   Navigation,
   ScrollView,
   Spacer,
@@ -59,10 +60,15 @@ import {
   openBrowsePlaylistSheet,
   openBrowseSingerSheet,
 } from "./BrowsePrimitives"
-
-const HOT_PLAYLIST_TILE_WIDTH = 132
-const HOT_PLAYLIST_PREVIEW_WIDTH = 108
-const HOT_PLAYLIST_PREVIEW_COUNT = 4
+import {
+  HOT_PLAYLIST_GAP,
+  HOT_PLAYLIST_LEAD_COVER,
+  HOT_PLAYLIST_LEAD_PADDING,
+  HOT_PLAYLIST_PREVIEW_COUNT,
+  HOT_PLAYLIST_PREVIEW_WIDTH,
+  HOT_PLAYLIST_ROW_GAP,
+  getHotPlaylistGridLayout,
+} from "./hot-playlist-layout"
 
 export function BrowseHotPlaylistsSection({
   items,
@@ -78,7 +84,7 @@ export function BrowseHotPlaylistsSection({
   const isPreview = variant === "preview"
   const { lead, rest } = splitHotPlaylists(items)
   const tiles = isPreview ? items.slice(0, HOT_PLAYLIST_PREVIEW_COUNT) : rest
-  const tileWidth = isPreview ? HOT_PLAYLIST_PREVIEW_WIDTH : HOT_PLAYLIST_TILE_WIDTH
+  const grid = getHotPlaylistGridLayout(contentWidth)
 
   return (
     <VStack
@@ -86,27 +92,45 @@ export function BrowseHotPlaylistsSection({
       spacing={12}
       modifiers={modifiers().frame({ width: contentWidth, alignment: "center" })}
     >
-      <BrowseSectionHeader
-        icon="music.note.list"
-        iconTint={ACCENT}
-        title="热门歌单"
-        count={isPreview ? 0 : items.length}
-      />
+      {!isPreview ? (
+        <BrowseSectionHeader icon="music.note.list" iconTint={ACCENT} title="热门歌单" count={items.length} />
+      ) : null}
 
       {!isPreview && lead ? <LeadHotPlaylistCard item={lead} isDark={isDark} /> : null}
 
-      {tiles.length > 0 ? (
+      {isPreview ? (
         <ScrollView
           axes="horizontal"
           scrollIndicator="hidden"
           modifiers={modifiers().frame({ width: contentWidth })}
         >
-          <LazyHStack spacing={12} alignment="top">
+          <LazyHStack spacing={HOT_PLAYLIST_GAP} alignment="top">
             {tiles.map(item => (
-              <HotPlaylistGridTile key={item.dissid} item={item} isDark={isDark} tileWidth={tileWidth} />
+              <HotPlaylistGridTile
+                key={item.dissid}
+                item={item}
+                isDark={isDark}
+                tileWidth={HOT_PLAYLIST_PREVIEW_WIDTH}
+                isPreview
+              />
             ))}
           </LazyHStack>
         </ScrollView>
+      ) : tiles.length > 0 ? (
+        <LazyVGrid
+          columns={Array.from({ length: grid.columns }, () => ({
+            size: grid.itemWidth,
+            spacing: grid.gap,
+            alignment: "topLeading" as const,
+          }))}
+          spacing={HOT_PLAYLIST_ROW_GAP}
+          alignment="leading"
+          modifiers={modifiers().padding({ horizontal: grid.sideInset }).frame({ width: contentWidth })}
+        >
+          {tiles.map(item => (
+            <HotPlaylistGridTile key={item.dissid} item={item} isDark={isDark} tileWidth={grid.itemWidth} />
+          ))}
+        </LazyVGrid>
       ) : null}
     </VStack>
   )
@@ -122,6 +146,12 @@ function LeadHotPlaylistCard({
   const cover = useRemoteImage(item.coverUrl)
   const borderTint = browseBorderColor(isDark)
   const listenText = formatBrowseListenCount(item.listenCount)
+  const openWidth = getSettingsContentWidth()
+    - SETTINGS_CARD_BORDER * 2
+    - HOT_PLAYLIST_LEAD_PADDING * 2
+    - 28
+    - HOT_PLAYLIST_GAP
+  const textWidth = openWidth - HOT_PLAYLIST_LEAD_COVER - HOT_PLAYLIST_GAP
 
   return (
     <BorderedCard
@@ -129,7 +159,7 @@ function LeadHotPlaylistCard({
       surfaceColor="secondarySystemBackground"
       borderWidth={SETTINGS_CARD_BORDER}
       cornerRadius={SETTINGS_CARD_RADIUS}
-      contentPadding={12}
+      contentPadding={HOT_PLAYLIST_LEAD_PADDING}
       spacing={0}
     >
       <HStack
@@ -138,15 +168,15 @@ function LeadHotPlaylistCard({
         modifiers={modifiers().frame({ maxWidth: "infinity", alignment: "leading" })}
       >
         <HStack
-          spacing={12}
+          spacing={HOT_PLAYLIST_GAP}
           modifiers={modifiers()
-            .frame({ maxWidth: "infinity", alignment: "leading" })
+            .frame({ width: openWidth, alignment: "leading" })
             .contentShape("rect")
             .onTapGesture(() => openBrowsePlaylistSheet(item))}
         >
           <CoverBox
             image={cover}
-            size={84}
+            size={HOT_PLAYLIST_LEAD_COVER}
             cornerRadius={14}
             fallbackSymbol="music.note.list"
             fallbackBackground="tertiarySystemBackground"
@@ -155,7 +185,7 @@ function LeadHotPlaylistCard({
           <VStack
             alignment="leading"
             spacing={5}
-            modifiers={modifiers().frame({ maxWidth: "infinity", alignment: "leading" })}
+            modifiers={modifiers().frame({ width: textWidth, alignment: "leading" })}
           >
             <HStack spacing={4}>
               <Image systemName="flame.fill" font="caption2" foregroundStyle={ACCENT} />
@@ -163,10 +193,14 @@ function LeadHotPlaylistCard({
                 今日人气主推
               </Text>
             </HStack>
-            <Text font="headline" bold foregroundStyle="label" lineLimit={2}>
+            <Text font="headline" bold foregroundStyle="label" lineLimit={2}
+              modifiers={modifiers().frame({ width: textWidth, alignment: "leading" })}
+            >
               {item.name}
             </Text>
-            <Text font="caption" foregroundStyle="secondaryLabel" lineLimit={1}>
+            <Text font="caption" foregroundStyle="secondaryLabel" lineLimit={1}
+              modifiers={modifiers().frame({ width: textWidth, alignment: "leading" })}
+            >
               {[
                 item.creator || "",
                 item.songCount > 0 ? `${item.songCount} 首` : "",
@@ -184,10 +218,11 @@ function LeadHotPlaylistCard({
   )
 }
 
-function HotPlaylistGridTile({ item, isDark, tileWidth }: {
+function HotPlaylistGridTile({ item, isDark, tileWidth, isPreview = false }: {
   item: PlaylistItem
   isDark: boolean
   tileWidth: number
+  isPreview?: boolean
 }) {
   const cover = useRemoteImage(item.coverUrl)
   const listenText = formatBrowseListenCount(item.listenCount)
@@ -250,10 +285,8 @@ function HotPlaylistGridTile({ item, isDark, tileWidth }: {
           font="subheadline"
           bold
           foregroundStyle="label"
-          lineLimit={tileWidth === HOT_PLAYLIST_PREVIEW_WIDTH ? 1 : 2}
-          modifiers={modifiers().frame(tileWidth === HOT_PLAYLIST_PREVIEW_WIDTH
-            ? { width: tileWidth, alignment: "leading" }
-            : { width: tileWidth, height: 38, alignment: "topLeading" })}
+          lineLimit={isPreview ? 1 : { min: 2, max: 2, reservesSpace: true }}
+          modifiers={modifiers().frame({ width: tileWidth, alignment: "leading" })}
         >
           {item.name}
         </Text>

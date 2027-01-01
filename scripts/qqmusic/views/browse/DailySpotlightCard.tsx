@@ -65,7 +65,6 @@ export function DailySpotlightCard({
   songs,
   focusItems,
   playingMid,
-  isPlaying,
   isDark,
   onPlayAll,
   onShufflePlay,
@@ -74,7 +73,6 @@ export function DailySpotlightCard({
   songs: SongItem[]
   focusItems: FocusItem[]
   playingMid: string
-  isPlaying: boolean
   isDark: boolean
   onPlayAll: () => void
   onShufflePlay: () => void
@@ -211,7 +209,6 @@ export function DailySpotlightCard({
               song={song}
               index={idx}
               isCurrent={Boolean(playingMid && playingMid === song.mid)}
-              isPlaying={isPlaying}
               rowSurface={trackRowBg}
               onPlayAt={onPlayAt}
             />
@@ -226,14 +223,12 @@ function DailySpotlightTrackRow({
   song,
   index,
   isCurrent,
-  isPlaying,
   rowSurface,
   onPlayAt,
 }: {
   song: SongItem
   index: number
   isCurrent: boolean
-  isPlaying: boolean
   rowSurface: Color
   onPlayAt: (index: number) => void
 }) {
@@ -256,28 +251,12 @@ function DailySpotlightTrackRow({
           .contentShape("rect")
           .onTapGesture(() => onPlayAt(index))}
       >
-        <ZStack alignment="center" modifiers={modifiers().frame({ width: 38, height: 38 })}>
-          <CoverBox
-            image={cover}
-            size={38}
-            cornerRadius={8}
-            fallbackBackground="tertiarySystemBackground"
-          />
-          {isCurrent ? (
-            <HStack
-              modifiers={modifiers()
-                .frame({ width: 38, height: 38 })
-                .background("rgba(0, 0, 0, 0.36)")
-                .clipShape({ type: "rect", cornerRadius: 8 })}
-            >
-              <Image
-                systemName={isPlaying ? "speaker.wave.2.fill" : "speaker.slash.fill"}
-                font="caption2"
-                foregroundStyle="white"
-              />
-            </HStack>
-          ) : null}
-        </ZStack>
+        <CoverBox
+          image={cover}
+          size={38}
+          cornerRadius={8}
+          fallbackBackground="tertiarySystemBackground"
+        />
 
         <VStack
           alignment="leading"

@@ -5,7 +5,6 @@ import {
   HStack,
   Image,
   Navigation,
-  Spacer,
   Text,
   modifiers,
   useRef,
@@ -15,7 +14,6 @@ import { fetchRecommendPlaylists, fetchToplists } from "../../core/api"
 import type { PlaylistItem } from "../../core/api"
 import type { CookieJar } from "../../core/cookie"
 import { createLogger } from "../../core/logger"
-import { getSettingsContentWidth, splitColumns } from "../settings/settings-layout"
 import { ACCENT, PageHeader, PageScroll } from "../ui"
 import { BrowseHotPlaylistsSection, BrowseToplistHubSection } from "./BrowseCollectionsSection"
 import { BrowseRequestNotice } from "./BrowsePrimitives"
@@ -33,20 +31,15 @@ const COLLECTIONS = {
 
 export type BrowseCollection = keyof typeof COLLECTIONS
 
-const COLLECTION_LINK_GAP = 8
-const COLLECTION_LINK_HEIGHT = 48
 const HOT_PLAYLIST_LIMIT = 12
 
-export function BrowseCollectionLinks({ kinds, hotPlaylists = null }: {
-  kinds: readonly BrowseCollection[]
+export function BrowseRecommendationsLink({ hotPlaylists = null }: {
   hotPlaylists?: PlaylistItem[] | null
 }) {
   const opening = useRef(false)
-  const width = getSettingsContentWidth()
-  const grid = splitColumns(width, kinds.length, COLLECTION_LINK_GAP)
-  const isSingle = kinds.length === 1
 
-  async function openCollection(kind: BrowseCollection) {
+  async function openCollection() {
+    const kind = "recommendations"
     if (opening.current) return
     opening.current = true
     try {
@@ -62,30 +55,15 @@ export function BrowseCollectionLinks({ kinds, hotPlaylists = null }: {
   }
 
   return (
-    <HStack spacing={grid.gap} modifiers={modifiers().frame({ width })}>
-      {kinds.map(kind => (
-        <Button
-          key={kind}
-          action={() => { void openCollection(kind) }}
-          modifiers={modifiers().buttonStyle("plain").accessibilityLabel(COLLECTIONS[kind].title)}
-        >
-          <HStack
-            spacing={6}
-            modifiers={modifiers()
-              .padding({ horizontal: isSingle ? 14 : 4 })
-              .frame({ width: grid.itemWidth, height: COLLECTION_LINK_HEIGHT })
-              .background("secondarySystemBackground")
-              .clipShape({ type: "rect", cornerRadius: 12, style: "continuous" })
-              .contentShape("rect")}
-          >
-            <Image systemName={COLLECTIONS[kind].icon} font="footnote" foregroundStyle={ACCENT} />
-            <Text font="footnote" bold foregroundStyle="label" lineLimit={1}>{COLLECTIONS[kind].title}</Text>
-            {isSingle ? <Spacer minLength={0} /> : null}
-            {isSingle ? <Image systemName="chevron.right" font="caption2" foregroundStyle="secondaryLabel" /> : null}
-          </HStack>
-        </Button>
-      ))}
-    </HStack>
+    <Button
+      action={() => { void openCollection() }}
+      modifiers={modifiers().buttonStyle("plain").accessibilityLabel("更多推荐")}
+    >
+      <HStack spacing={4} modifiers={modifiers().frame({ height: 36 }).contentShape("rect")}>
+        <Text font="subheadline" foregroundStyle={ACCENT} lineLimit={1}>更多推荐</Text>
+        <Image systemName="chevron.right" font="caption2" foregroundStyle={ACCENT} />
+      </HStack>
+    </Button>
   )
 }
 
@@ -161,10 +139,11 @@ function HotPlaylistDirectory({ isDark, hotPlaylists }: {
   isDark: boolean
   hotPlaylists: PlaylistItem[] | null
 }) {
-  const hot = useBrowseResource(loadHotPlaylists, hotPlaylists === null)
-  const playlistItems = hotPlaylists ?? hot.value
+  const hasSnapshot = Boolean(hotPlaylists?.length)
+  const hot = useBrowseResource(loadHotPlaylists, !hasSnapshot)
+  const playlistItems = hotPlaylists?.length ? hotPlaylists : hot.value
   if (playlistItems?.length) return <BrowseHotPlaylistsSection items={playlistItems} isDark={isDark} />
-  if (hot.pending) return <HotPlaylistsSkeleton tileWidth={132} count={4} />
+  if (hot.pending) return <HotPlaylistsSkeleton variant="full" />
   if (hot.failure) {
     return <BrowseRequestNotice failure={hot.failure} message="热门歌单暂未加载" onRetry={hot.reload} />
   }

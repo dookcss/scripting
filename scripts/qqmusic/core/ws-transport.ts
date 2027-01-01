@@ -156,7 +156,7 @@ export async function openWebViewBridgeWebSocket(
         }
         break
       }
-      await new Promise(r => setTimeout(r, 100))
+      await new Promise<void>(resolve => setTimeout(resolve, 100))
     }
 
     if (Date.now() >= deadline) {

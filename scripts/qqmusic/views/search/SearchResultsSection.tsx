@@ -636,36 +636,13 @@ function SearchSongRow({
             .contentShape("rect")
             .onTapGesture(handlePlay)}
         >
-          <ZStack alignment="center" modifiers={modifiers().frame({ width: 48, height: 48 })}>
-            <CoverBox
-              image={cover}
-              size={48}
-              cornerRadius={10}
-              fallbackSymbol="music.note"
-              fallbackBackground="tertiarySystemBackground"
-            />
-            {playingState !== null ? (
-              <HStack
-                modifiers={modifiers()
-                  .frame({ width: 48, height: 48 })
-                  .background("rgba(0, 0, 0, 0.36)")
-                  .clipShape({ type: "rect", cornerRadius: 10 })}
-              >
-                <HStack
-                  modifiers={modifiers()
-                    .frame({ width: 24, height: 24 })
-                    .background(<Circle modifiers={modifiers().foregroundStyle(ACCENT)} />)
-                    .contentShape("circle")}
-                >
-                  <Image
-                    systemName={playingState ? "speaker.wave.2.fill" : "speaker.slash.fill"}
-                    font="caption2"
-                    foregroundStyle="white"
-                  />
-                </HStack>
-              </HStack>
-            ) : null}
-          </ZStack>
+          <CoverBox
+            image={cover}
+            size={48}
+            cornerRadius={10}
+            fallbackSymbol="music.note"
+            fallbackBackground="tertiarySystemBackground"
+          />
 
           <VStack
             alignment="leading"
